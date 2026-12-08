@@ -17,7 +17,7 @@
 /**
  * Gemini API Client for Microsoft 365
  * 
- * @author Sathya AG, Principal Architect, Google
+ * @author Google Cloud
  */
 
 import { getOfficeAuthToken, getUserProfile, getGoogleAccessToken, BUILD_TIME_PROXY_URL } from './authService.js';

@@ -193,16 +193,6 @@ def get_discovery_engine_acl_config(project_id: str, location: str = "global") -
         if now < entry.get("expires_at", 0):
             return entry.get("data", {})
 
-    if project_id == "agentspace-wif":
-        return {
-            "idpConfig": {
-                "idpType": "THIRD_PARTY",
-                "externalIdpConfig": {
-                    "workforcePoolName": "locations/global/workforcePools/ca-entra-id-oidc-pool"
-                }
-            }
-        }
-
     token = get_gcp_access_token()
     if not token:
         logger.warning(
@@ -513,7 +503,14 @@ def resolve_end_user_google_token(
 
     # 2. Execute Token Resolution based on determined mode
     if auth_mode == "wif":
-        workforce_pool = metadata.get("workforce_pool") or "locations/global/workforcePools/ca-entra-id-oidc-pool"
+        workforce_pool = metadata.get("workforce_pool") or os.environ.get("WIF_WORKFORCE_POOL", "")
+        if not workforce_pool and not WIF_AUDIENCE:
+            logger.warning(
+                "WIF mode active but neither Discovery Engine workforcePoolName nor WIF_AUDIENCE / WIF_WORKFORCE_POOL is configured.",
+                extra={"project_id": project_id, "location": location}
+            )
+            metadata["token_resolution_status"] = "WIF_EXCHANGE_SKIPPED_NO_POOL"
+            return None, "wif", metadata
         if user.raw_token:
             wif_token = exchange_entra_jwt_for_wif_token(user.raw_token, workforce_pool)
             if wif_token:

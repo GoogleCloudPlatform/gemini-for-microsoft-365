@@ -1,5 +1,5 @@
 # Architecture & System Design: Gemini for Microsoft 365
-**Author:** Carlos Augusto, Principal Architect, Google  
+**Author:** Google Cloud  
 **License:** Apache-2.0  
 
 ---
@@ -40,8 +40,8 @@ graph TB
     end
 
     subgraph IdentityTier ["2. Microsoft Entra ID & Google Identity Tier"]
-        EntraApp["Entra ID App Registration<br/>(App ID: e871aa77-...)"]
-        AppUri["Application ID URI<br/>api://gemini-frontend-...run.app/e871aa77-..."]
+        EntraApp["Entra ID App Registration<br/>(App ID: <YOUR_ENTRA_APP_ID>)"]
+        AppUri["Application ID URI<br/>api://gemini-frontend-...run.app/<YOUR_ENTRA_APP_ID>"]
         GoogleOAuth["Google Cloud OAuth 2.0 Web Client<br/>(Client ID: YOUR_GOOGLE_PROJECT_NUMBER-...apps.googleusercontent.com)"]
         
         OfficeSSO -->|"1. Silent SSO Token Request"| EntraApp
@@ -50,7 +50,7 @@ graph TB
         GoogleOAuth -->|"Google User OAuth Token ya29..."| GoogleDialog
     end
 
-    subgraph GCPInfrastructure ["3. Google Cloud Platform (Project: agentspace-452714)"]
+    subgraph GCPInfrastructure ["3. Google Cloud Platform (Project: <YOUR_GCP_PROJECT_ID>)"]
         FrontendRun["gemini-frontend (Cloud Run)<br/>Nginx Static Assets & Taskpane<br/>(Public HTTPS)"]
         
         subgraph AuthGatewayTier ["Auth & Token Translation Gateway"]
@@ -231,9 +231,9 @@ sequenceDiagram
     rect rgb(240, 248, 255)
         Note over PPT,Entra: Phase 1: Microsoft 365 Office SSO Token Acquisition
         PPT->>PPT: Office.auth.getAccessToken({ forMSGraphAccess: false })
-        PPT->>Entra: Requests access token for api://gemini-frontend-.../e871aa77-...
+        PPT->>Entra: Requests access token for api://gemini-frontend-.../<YOUR_ENTRA_APP_ID>
         Entra-->>PPT: Returns signed Microsoft Entra ID JWT (claims: upn, email, tid, aud)
-        PPT->>PPT: Updates UI header: scim@jeansson.demo.altostrat.com [Logged in]
+        PPT->>PPT: Updates UI header: user@example.com [Logged in]
     end
 
     rect rgb(230, 245, 255)
@@ -355,9 +355,9 @@ sequenceDiagram
 Microsoft Office Add-in SSO requires that the **`<SourceLocation>`** domain, the **`<WebApplicationInfo><Resource>`**, and the **Entra ID Application ID URI** match identically:
 $$\text{Domain in } \langle\text{SourceLocation}\rangle \equiv \text{Domain in } \langle\text{Resource}\rangle \equiv \text{Entra ID Application ID URI}$$
 
-* **Frontend Hosting URL:** `https://gemini-frontend-16933400417.us-central1.run.app/taskpane.html`
-* **Manifest `<Resource>`:** `api://gemini-frontend-16933400417.us-central1.run.app/b990d644-e47b-4575-97b3-2067c488042b`
-* **Entra ID Application ID URI:** `api://gemini-frontend-16933400417.us-central1.run.app/b990d644-e47b-4575-97b3-2067c488042b`
+* **Frontend Hosting URL:** `https://gemini-frontend-<YOUR_PROJECT_NUMBER>.us-central1.run.app/taskpane.html`
+* **Manifest `<Resource>`:** `api://gemini-frontend-<YOUR_PROJECT_NUMBER>.us-central1.run.app/<YOUR_ENTRA_APP_ID>`
+* **Entra ID Application ID URI:** `api://gemini-frontend-<YOUR_PROJECT_NUMBER>.us-central1.run.app/<YOUR_ENTRA_APP_ID>`
 
 If the Application ID URI points to a backend or proxy domain (`auth-proxy`), Office detects a domain mismatch and immediately triggers **Office SSO Error 13007: Invalid resource Url specified in the manifest**.
 
@@ -369,7 +369,7 @@ To enable silent SSO without consent prompts across all Office platforms, the fo
 
 ### 3. Decoupled Token Translation & Least Privilege
 * **No Direct Internet Access to Core Backend:** `askgemini-proxy` is locked down with `--no-allow-unauthenticated`.
-* **Runtime Service Account Identity:** `auth-proxy` runs as `gemini-office365-sa@agentspace-452714.iam.gserviceaccount.com` and only holds:
+* **Runtime Service Account Identity:** `auth-proxy` runs as `gemini-office365-sa@<YOUR_GCP_PROJECT_ID>.iam.gserviceaccount.com` and only holds:
   - `roles/logging.logWriter` (Structured Cloud Logging)
   - `roles/discoveryengine.viewer` (Dynamic `aclConfig` auto-discovery)
   - `roles/run.invoker` on Cloud Run service `askgemini-proxy` (Private S2S communication)
@@ -389,7 +389,7 @@ graph TB
         ExcelApp <--> TaskpaneUI
     end
 
-    subgraph GCPInfrastructure ["Google Cloud Platform (genai-demo-catalog / us-central1)"]
+    subgraph GCPInfrastructure ["Google Cloud Platform (<YOUR_GCP_PROJECT_ID> / us-central1)"]
         FrontendRun["Cloud Run: gemini-frontend<br/>(Nginx Container / Port 80)"]
         ProxyFunction["Cloud Function Gen 2: askGemini<br/>(Node.js 20 Microservice)"]
         

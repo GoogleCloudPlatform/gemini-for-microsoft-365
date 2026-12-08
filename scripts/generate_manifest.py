@@ -15,7 +15,7 @@
 
 """
 Interactive & CLI Office Add-in XML Manifest Generator
-Author: Carlos Augusto, Principal Architect, Google
+Author: Google Cloud
 
 This script generates a valid, custom Microsoft Office Add-in XML manifest
 for Gemini (Agentspace), supporting both Track 1 (WIF) and
@@ -618,7 +618,7 @@ def derive_outlook_path(out_file: str) -> str:
 def prompt_interactive():
     print("=" * 70)
     print("  🚀 Microsoft Office 365 Add-in Manifest Generator")
-    print("  Author: Carlos Augusto, Principal Architect, Google")
+    print("  Author: Google Cloud")
     print("=" * 70)
     print()
 

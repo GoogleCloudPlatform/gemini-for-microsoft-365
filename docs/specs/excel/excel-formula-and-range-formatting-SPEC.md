@@ -151,7 +151,7 @@ export function normalizeFormula(formula) {
 ```
 
 #### 4.2.2 Range Formatting Execution (`applyRangeFormatting`)
-Located in [`microsoft-addin/src/adapters/ExcelAdapter.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/adapters/ExcelAdapter.js):
+Located in [`microsoft-addin/src/adapters/ExcelAdapter.js`](../../../microsoft-addin/src/adapters/ExcelAdapter.js):
 * Resolves explicit address (e.g. `"A1:D1"`) or falls back to `context.workbook.getSelectedRange()`.
 * Applies fill colors, typography, alignment, border continuous weights, and number formats.
 * Executes `targetRange.format.autofitColumns()` for clean presentation.
@@ -172,7 +172,7 @@ Located in [`microsoft-addin/src/adapters/ExcelAdapter.js`](file:///Users/ravind
 
 ## 6. Testing & Validation Strategy
 
-1. **Unit Test Coverage ([`microsoft-addin/tests/excel.test.mjs`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/tests/excel.test.mjs))**:
+1. **Unit Test Coverage ([`microsoft-addin/tests/excel.test.mjs`](../../../microsoft-addin/tests/excel.test.mjs))**:
    - `UT-3`: Verifies formula extraction from fenced blocks, inline code, and standalone lines.
    - `UT-3b`: Validates smart quote normalization (`“”` -> `"`), Unicode symbol translation (`−` -> `-`), and sheet reference preservation (`'Sales Data'!C:C`).
    - `UT-3c`: Multi-line formula parsing and JavaScript comment filtering.

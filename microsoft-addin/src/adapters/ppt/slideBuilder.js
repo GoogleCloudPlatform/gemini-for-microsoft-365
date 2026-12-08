@@ -28,7 +28,7 @@
  * - Strictly isolates tables: when a slide has a table, only the native table is rendered
  * - Auto-fits type so content never overflows the slide canvas
  *
- * @author Sathya AG, Principal Architect, Google
+ * @author Google Cloud
  */
 
 import { getDeckTheme, probeThemeColorScheme, tint, shade, readableTextOn, ADDIN_SLIDE_TAG, ADDIN_PALETTE_TAG, encodePalette } from "./deckTheme.js";

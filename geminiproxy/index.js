@@ -21,7 +21,7 @@
  * Provides grounded enterprise generative AI inference with server-side session management
  * and Office-native interactive visualizations.
  * 
- * @author Sathya AG, Principal Architect, Google
+ * @author Google Cloud
  */
 
 import functions from '@google-cloud/functions-framework';
@@ -720,7 +720,7 @@ CRITICAL FORMATTING & HOST-SPECIFIC RULES:
      * Enterprise Knowledge Lookups (queries seeking company facts, store operational directives, vendor SLAs, financial figures, or policies): Synthesize information across the Active Working Draft (if provided) and the Connected Enterprise Datastores with inline citations [1], [2].
    - CRITICAL FILE ACCESS RULE: When enterprise grounding returns search results or document snippets (such as .docx, .pdf, or .xlsx files from the datastore), use the provided grounding text snippets directly. NEVER attempt to open, download, or read datastore files from the local disk or working environment, and NEVER tell the user that a datastore file "is not present on disk".
 8. INLINE CITATIONS & ATTRIBUTION:
-   - When citing specific facts, numbers, dates, SLA commitments, or metrics retrieved from the datastores, place clean inline reference numbers [1], [2] directly after the relevant claims or figures (e.g., "Ann Taylor reached 38.4% DTC digital penetration [1] with $3.1M expedited air freight [1]").
+   - When citing specific facts, numbers, dates, SLA commitments, or metrics retrieved from the datastores, place clean inline reference numbers [1], [2] directly after the relevant claims or figures (e.g., "Acme Retail reached 38.4% DTC digital penetration [1] with $3.1M expedited air freight [1]").
 9. EXCEL TAXONOMY CATEGORIZATION & DATA CLEANING (CRITICAL FOR EXCEL):
    When the user highlights, clicks Taxonomy Categorizer, or asks to categorize, classify, tag, map, clean, or standardize entries in a spreadsheet or text column (e.g., Opportunity Names, Products, Raw Merchant Names -> Expense Types, Vendors -> Categories, Inquiries -> Intents, Job Roles -> Departments):
    - Identify the primary text/entity column (e.g. Opportunity Name, Merchant, Product, Description) if a whole sheet is provided, or use the selected column.
@@ -869,7 +869,7 @@ function classifyIntentFallback(contextObj = {}) {
   }
 
   // 2. Explicit references to enterprise datastores, company policies, store directives, SLAs, corporate entities, or financial metrics
-  const hasExplicitEnterpriseSignals = /\b(?:datastore|data\s*store|knowledge\s+base|enterprise\s+search|company\s+(?:policy|policies|data|records|report|metrics|financials)|store\s+operation|directive|sla|service\s+level|vendor\s+(?:contract|sla|agreement)|scorecard|ann\s+taylor|loft|lane\s+bryant|knitwell|talbots|cymbal|jeansson|fy\s*\d{2,4}|q[1-4]\s+\d{4}|\bq[1-4]\b.*\b(?:revenue|margin|ebitda|sales|penetration|freight)\b|dtc\s+digital|air\s+freight|benchmark\s+against\s+our|according\s+to\s+our\s+company)\b/i.test(normalized);
+  const hasExplicitEnterpriseSignals = /\b(?:datastore|data\s*store|knowledge\s+base|enterprise\s+search|company\s+(?:policy|policies|data|records|report|metrics|financials)|store\s+operation|directive|sla|service\s+level|vendor\s+(?:contract|sla|agreement)|scorecard|fy\s*\d{2,4}|q[1-4]\s+\d{4}|\bq[1-4]\b.*\b(?:revenue|margin|ebitda|sales|penetration|freight)\b|dtc\s+digital|air\s+freight|benchmark\s+against\s+our|according\s+to\s+our\s+company)\b/i.test(normalized);
 
   // 3. Explicit active-document / selection / spreadsheet / slide / email manipulation tasks
   const hasActiveDocumentTaskSignals = /\b(?:summarize\s+(?:this|the|my|selected|current|active|attached|above)|(?:in|from|based\s+on|according\s+to)\s+(?:this|the\s+active|the\s+current|the\s+selected|the\s+attached|the\s+open)\s+(?:doc|document|draft|paragraph|section|selection|text|slide|deck|presentation|sheet|spreadsheet|table|column|row|email|thread|message|file|attachment)|rewrite|rephrase|paraphrase|proofread|spell\s*check|fix\s+(?:the\s+)?grammar|make\s+(?:it|this|the\s+\w+)\s+(?:shorter|longer|more\s+concise|more\s+formal|professional|clearer|punchier)|translate\s+(?:this|the)|format\s+(?:this|the)|categorize|taxonomy|write\s+a\s+formula|excel\s+formula|vlookup|xlookup|sumifs|countifs|averageifs|extract\s+(?:action\s+items|key\s+risks|takeaways)\s+from\s+(?:this|the)|tone\s+coach|draft\s+a\s+reply\s+to\s+this)\b/i.test(normalized);

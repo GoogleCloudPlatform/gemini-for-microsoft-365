@@ -11,8 +11,8 @@ date: "2026-09-01"
 
 ### 1.1 Background and Current Behavior
 Currently, when a user asks the Gemini AI assistant to visualize spreadsheet data in Microsoft Excel (e.g., *"Create a column chart comparing quarterly revenue across regions"* or *"Plot sales trends from A1:B12"*), the system falls back to one of two suboptimal rendering modes:
-1. **Static 2D Bitmap Images:** The backend proxy ([`geminiproxy/index.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/geminiproxy/index.js)) triggers a secondary multimodal call to Vertex AI (`gemini-2.5-flash-image`), returning a static 2D PNG infographic displayed in the taskpane chat bubble or pasted as a floating image object.
-2. **HTML/CSS Mock Visuals:** The client markdown parser ([`microsoft-addin/src/core/markdownParser.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/core/markdownParser.js)) renders HTML horizontal bar tables in the add-in taskpane, which cannot be placed or used inside the workbook.
+1. **Static 2D Bitmap Images:** The backend proxy ([`geminiproxy/index.js`](../../../geminiproxy/index.js)) triggers a secondary multimodal call to Vertex AI (`gemini-2.5-flash-image`), returning a static 2D PNG infographic displayed in the taskpane chat bubble or pasted as a floating image object.
+2. **HTML/CSS Mock Visuals:** The client markdown parser ([`microsoft-addin/src/core/markdownParser.js`](../../../microsoft-addin/src/core/markdownParser.js)) renders HTML horizontal bar tables in the add-in taskpane, which cannot be placed or used inside the workbook.
 
 ### 1.2 User Impact & Limitations
 Both existing behaviors fail to provide true spreadsheet utility:
@@ -48,7 +48,7 @@ Both existing behaviors fail to provide true spreadsheet utility:
 ## 3. Proposed Solution
 
 ### 3.1 High-Level Architecture
-Instead of intercepting visual requests to generate static images in [`geminiproxy/index.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/geminiproxy/index.js), the Excel agent prompt pipeline instructs Gemini to output a structured declarative chart manifest:
+Instead of intercepting visual requests to generate static images in [`geminiproxy/index.js`](../../../geminiproxy/index.js), the Excel agent prompt pipeline instructs Gemini to output a structured declarative chart manifest:
 
 ```json
 ```excel-chart
@@ -76,8 +76,8 @@ Instead of intercepting visual requests to generate static images in [`geminipro
 
 When this block is received:
 1. **Taskpane Chat UI:** The markdown parser parses the JSON and renders an interactive **Native Chart Card** showing a formatted summary of the chart to be created.
-2. **Action Toolbar:** [`responseActions.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/taskpanes/excel/responseActions.js) detects the chart manifest and mounts a dedicated **"📊 Insert Native Chart"** button.
-3. **Execution Engine:** [`ExcelAdapter.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/adapters/ExcelAdapter.js) extracts the chart specification, resolves source range bounds and worksheet references, executes `Excel.run()`, creates the chart via `sheet.charts.add()`, applies titles, formatting, and positioning, and synchronizes with Excel.
+2. **Action Toolbar:** [`responseActions.js`](../../../microsoft-addin/src/taskpanes/excel/responseActions.js) detects the chart manifest and mounts a dedicated **"📊 Insert Native Chart"** button.
+3. **Execution Engine:** [`ExcelAdapter.js`](../../../microsoft-addin/src/adapters/ExcelAdapter.js) extracts the chart specification, resolves source range bounds and worksheet references, executes `Excel.run()`, creates the chart via `sheet.charts.add()`, applies titles, formatting, and positioning, and synchronizes with Excel.
 
 ```mermaid
 sequenceDiagram
@@ -116,11 +116,11 @@ sequenceDiagram
 
 | Component / File | Current Responsibility | Proposed Modifications for Native Charts |
 | :--- | :--- | :--- |
-| [`microsoft-addin/src/adapters/ExcelAdapter.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/adapters/ExcelAdapter.js) | Schema discovery, formula extraction, matrix insertion | 1. Implement `extractExcelChartSpec(text, html)` to parse ````excel-chart```` blocks.<br>2. Implement `insertNativeChart(context, sheet, chartSpec)` helper.<br>3. Update `insertContent()` Priority 1 routing to detect and execute chart creation.<br>4. Update `formatSchemaForPrompt()` to include chart generation instructions and supported chart type enums.<br>5. Update `checkInDocumentCommands()` to execute chart generation for in-cell triggers. |
-| [`microsoft-addin/src/taskpanes/excel/responseActions.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/taskpanes/excel/responseActions.js) | Renders formula / table insert buttons and formula pill | 1. Import `extractExcelChartSpec`.<br>2. Detect chart specifications in AI responses.<br>3. Render primary button **"📊 Insert Native Chart"** and chart metadata pill (e.g. `📊 ColumnClustered: A1:F5`). |
-| [`microsoft-addin/src/taskpanes/excel/chips.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/taskpanes/excel/chips.js) | Quick action prompt chips for Excel taskpane | 1. Add `chipChartGen` to `docChips` (*"📊 Native Chart Builder"*).<br>2. Add `selChart` to `selectionChips` (*"📈 Visualize Selection"*). |
-| [`microsoft-addin/src/core/markdownParser.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/core/markdownParser.js) | Converts markdown blocks, tables, and callouts to HTML | 1. Add custom parser handler for ````excel-chart```` code blocks.<br>2. Render an aesthetic UI Preview Card with chart type icon, series range, and title summary. |
-| [`geminiproxy/index.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/geminiproxy/index.js) | Gemini Enterprise inference proxy & Vertex image generator | 1. Update system prompt rules: When host is Excel and visual chart is requested, emit ````excel-chart```` JSON manifest rather than raster `image:` links. |
+| [`microsoft-addin/src/adapters/ExcelAdapter.js`](../../../microsoft-addin/src/adapters/ExcelAdapter.js) | Schema discovery, formula extraction, matrix insertion | 1. Implement `extractExcelChartSpec(text, html)` to parse ````excel-chart```` blocks.<br>2. Implement `insertNativeChart(context, sheet, chartSpec)` helper.<br>3. Update `insertContent()` Priority 1 routing to detect and execute chart creation.<br>4. Update `formatSchemaForPrompt()` to include chart generation instructions and supported chart type enums.<br>5. Update `checkInDocumentCommands()` to execute chart generation for in-cell triggers. |
+| [`microsoft-addin/src/taskpanes/excel/responseActions.js`](../../../microsoft-addin/src/taskpanes/excel/responseActions.js) | Renders formula / table insert buttons and formula pill | 1. Import `extractExcelChartSpec`.<br>2. Detect chart specifications in AI responses.<br>3. Render primary button **"📊 Insert Native Chart"** and chart metadata pill (e.g. `📊 ColumnClustered: A1:F5`). |
+| [`microsoft-addin/src/taskpanes/excel/chips.js`](../../../microsoft-addin/src/taskpanes/excel/chips.js) | Quick action prompt chips for Excel taskpane | 1. Add `chipChartGen` to `docChips` (*"📊 Native Chart Builder"*).<br>2. Add `selChart` to `selectionChips` (*"📈 Visualize Selection"*). |
+| [`microsoft-addin/src/core/markdownParser.js`](../../../microsoft-addin/src/core/markdownParser.js) | Converts markdown blocks, tables, and callouts to HTML | 1. Add custom parser handler for ````excel-chart```` code blocks.<br>2. Render an aesthetic UI Preview Card with chart type icon, series range, and title summary. |
+| [`geminiproxy/index.js`](../../../geminiproxy/index.js) | Gemini Enterprise inference proxy & Vertex image generator | 1. Update system prompt rules: When host is Excel and visual chart is requested, emit ````excel-chart```` JSON manifest rather than raster `image:` links. |
 
 ---
 
@@ -200,7 +200,7 @@ interface ExcelChartSpec {
 ### 4.3 Key Logic Flows & Algorithms
 
 #### 4.3.1 Spec Extraction & Validation (`extractExcelChartSpec`)
-Located in [`microsoft-addin/src/adapters/ExcelAdapter.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/adapters/ExcelAdapter.js):
+Located in [`microsoft-addin/src/adapters/ExcelAdapter.js`](../../../microsoft-addin/src/adapters/ExcelAdapter.js):
 
 ```javascript
 /**
@@ -372,7 +372,7 @@ export async function insertNativeChart(context, sheet, spec) {
 
 ### 4.4 Schema Context Prompt Engineering
 
-[`ExcelAdapter.formatSchemaForPrompt()`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/adapters/ExcelAdapter.js) is updated to provide explicit instructions and examples for chart generation:
+[`ExcelAdapter.formatSchemaForPrompt()`](../../../microsoft-addin/src/adapters/ExcelAdapter.js) is updated to provide explicit instructions and examples for chart generation:
 
 ```text
 Chart Generation Instructions:
@@ -432,7 +432,7 @@ When Gemini returns a chart response, the taskpane renders a dedicated visual ca
 4. **Error State:**
    * Non-blocking error bubble appears in chat log: `🔴 Chart Creation Error: Range 'A1:Z100' contains no numerical data`.
 
-### 5.3 Quick Action Chips ([`chips.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/taskpanes/excel/chips.js))
+### 5.3 Quick Action Chips ([`chips.js`](../../../microsoft-addin/src/taskpanes/excel/chips.js))
 * **Document Chip:**
   * Label: `📊 Native Chart Builder`
   * Prompt: *"Analyze the active worksheet data and generate an optimal native Excel chart specification (Column, Line, Bar, or Pie) visualizing the primary metrics and category breakdowns."*
@@ -454,10 +454,10 @@ When Gemini returns a chart response, the taskpane renders a dedicated visual ca
   * `Excel.Chart.setPosition(startCell, endCell)`
   * `Excel.Chart.width` / `Excel.Chart.height`
 
-### 6.2 Backend Proxy ([`geminiproxy/index.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/geminiproxy/index.js))
-* In [`geminiproxy/index.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/geminiproxy/index.js), ensure that requests originating from the Excel Taskpane do **not** trigger the fallback Vertex AI Image generator (`gemini-2.5-flash-image`) when ````excel-chart```` is requested, avoiding redundant latency and API costs.
+### 6.2 Backend Proxy ([`geminiproxy/index.js`](../../../geminiproxy/index.js))
+* In [`geminiproxy/index.js`](../../../geminiproxy/index.js), ensure that requests originating from the Excel Taskpane do **not** trigger the fallback Vertex AI Image generator (`gemini-2.5-flash-image`) when ````excel-chart```` is requested, avoiding redundant latency and API costs.
 
-### 6.3 Shared Client Architecture ([`TaskpaneShell.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/shell/TaskpaneShell.js))
+### 6.3 Shared Client Architecture ([`TaskpaneShell.js`](../../../microsoft-addin/src/shell/TaskpaneShell.js))
 * `TaskpaneShell.performDocumentInsertion()` routes transparently through `adapter.insertContent(html, rawText, mode)`, allowing chart insertions to benefit from the existing loading state, error catching, and debug status logging.
 
 ---
@@ -486,7 +486,7 @@ When Gemini returns a chart response, the taskpane renders a dedicated visual ca
 
 ## 8. Testing & Automated Validation
 
-1. **Automated Unit Tests ([`microsoft-addin/tests/excel.test.mjs`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/tests/excel.test.mjs))**:
+1. **Automated Unit Tests ([`microsoft-addin/tests/excel.test.mjs`](../../../microsoft-addin/tests/excel.test.mjs))**:
    - `UT-4`: `extractExcelChartSpec` correctly extracts fenced ````excel-chart```` JSON blocks and normalizes chart type enums (e.g., `"column"` -> `"ColumnClustered"`).
    - `UT-4b`: `normalizeChartSpec` handles chart synonyms, array ranges, and defaults series orientation to columns.
    - `UT-4c`: `normalizeChartSpec` and `extractExcelChartSpec` handle aggregate specifications (`aggregate: "sum"`) and markdown aggregation badges.
@@ -519,13 +519,13 @@ gantt
 ### Milestone Breakdown
 * **Milestone 1 (M1) - Chart Engine & Office.js Foundation:**
   * Implement `extractExcelChartSpec()` and `normalizeChartType()`.
-  * Implement `insertNativeChart()` in [`ExcelAdapter.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/adapters/ExcelAdapter.js).
+  * Implement `insertNativeChart()` in [`ExcelAdapter.js`](../../../microsoft-addin/src/adapters/ExcelAdapter.js).
   * Integrate chart insertion as Priority 1 in `ExcelAdapter.insertContent()`.
 * **Milestone 2 (M2) - UI, Taskpane Actions & Parser:**
-  * Update [`responseActions.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/taskpanes/excel/responseActions.js) to render "📊 Insert Native Chart" button and metadata pill.
-  * Update [`markdownParser.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/core/markdownParser.js) to render preview cards for ````excel-chart```` blocks.
-  * Add quick action chips to [`chips.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/taskpanes/excel/chips.js).
-  * Update prompt schema instructions in [`ExcelAdapter.formatSchemaForPrompt()`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/adapters/ExcelAdapter.js).
+  * Update [`responseActions.js`](../../../microsoft-addin/src/taskpanes/excel/responseActions.js) to render "📊 Insert Native Chart" button and metadata pill.
+  * Update [`markdownParser.js`](../../../microsoft-addin/src/core/markdownParser.js) to render preview cards for ````excel-chart```` blocks.
+  * Add quick action chips to [`chips.js`](../../../microsoft-addin/src/taskpanes/excel/chips.js).
+  * Update prompt schema instructions in [`ExcelAdapter.formatSchemaForPrompt()`](../../../microsoft-addin/src/adapters/ExcelAdapter.js).
 * **Milestone 3 (M3) - Comprehensive E2E Testing & Polish:**
   * Validate across Excel for Windows, Excel for Mac, and Excel Online.
   * Test all 12 supported chart types and cross-worksheet data ranges.

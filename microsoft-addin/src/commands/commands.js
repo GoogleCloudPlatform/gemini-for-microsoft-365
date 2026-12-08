@@ -17,7 +17,7 @@
 /**
  * Gemini for Microsoft 365 - Ribbon Commands
  * 
- * @author Sathya AG, Principal Architect, Google
+ * @author Google Cloud
  */
 
 /* global Office */

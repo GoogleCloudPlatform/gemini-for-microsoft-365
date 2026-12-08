@@ -1,6 +1,6 @@
 # Gemini for Microsoft 365 — End-to-End Deployment & Setup Runbook
 
-**Author:** Carlos Augusto, Principal Architect, Google  
+**Author:** Google Cloud  
 **License:** Apache-2.0  
 
 This runbook is the complete, single-source-of-truth guide for deploying and configuring **Gemini for Microsoft Office 365** (Word, PowerPoint, Excel) on **Google Cloud Platform** and **Microsoft Entra ID**.
@@ -58,15 +58,15 @@ This solution supports two production identity and deployment patterns:
 
 | Configuration Parameter | Track 1: Workforce Identity Federation (WIF) | Track 2: Cloud Identity / Google Workspace |
 | :--- | :--- | :--- |
-| **GCP Cloud Run Project** | `agentspace-wif` (`1062675944253`) | `agentspace-452714` (`16933400417`) |
-| **Discovery Engine (`GE_GCP_PROJECT_ID`)** | `agentspace-wif` | `your-gemini-enterprise-project-id` |
+| **GCP Cloud Run Project** | `<YOUR_WIF_GCP_PROJECT_ID>` (`<YOUR_WIF_PROJECT_NUMBER>`) | `<YOUR_GCP_PROJECT_ID>` (`<YOUR_PROJECT_NUMBER>`) |
+| **Discovery Engine (`GE_GCP_PROJECT_ID`)** | `<YOUR_WIF_GCP_PROJECT_ID>` | `your-gemini-enterprise-project-id` |
 | **Discovery Engine Location (`GE_GCP_LOCATION`)** | `global` | `us` |
-| **Discovery Engine App ID (`GEMINI_ENTERPRISE_APP_ID`)** | `instance-demos1_1774616568648` | `your-gemini-enterprise-app-id` |
-| **Entra ID App ID (`MICROSOFT_ENTRA_APP_ID`)** | `85fb5428-6249-4131-9eeb-f2436d5d4d8c` | `your-microsoft-entra-app-id` |
-| **Entra ID Tenant ID (`MICROSOFT_ENTRA_TENANT_ID`)** | `464c0986-459d-42b9-a68d-aff41ccd3b16` (`5m4qby.onmicrosoft.com`) | `your-microsoft-entra-tenant-id` |
+| **Discovery Engine App ID (`GEMINI_ENTERPRISE_APP_ID`)** | `your-gemini-enterprise-app-id` | `your-gemini-enterprise-app-id` |
+| **Entra ID App ID (`MICROSOFT_ENTRA_APP_ID`)** | `<YOUR_ENTRA_APP_ID>` | `your-microsoft-entra-app-id` |
+| **Entra ID Tenant ID (`MICROSOFT_ENTRA_TENANT_ID`)** | `<YOUR_ENTRA_TENANT_ID>` (`contoso.onmicrosoft.com`) | `your-microsoft-entra-tenant-id` |
 | **User Authentication (`USER_AUTH_MODE`)** | `auto` (or `wif`) | `cloud_identity` |
 | **Google OAuth Web Client ID (`GOOGLE_OAUTH_CLIENT_ID`)** | *Not Required* | `your-google-oauth-client-id.apps.googleusercontent.com` |
-| **WIF Audience / Workforce Pool** | `//iam.googleapis.com/locations/global/workforcePools/<POOL_ID>/providers/<PROVIDER_ID>`<br>*(Reference: `//iam.googleapis.com/locations/global/workforcePools/ca-entra-id-oidc-pool/providers/entra-id-oidc-pool-provider`)* | *None (Not used)* |
+| **WIF Audience / Workforce Pool** | `//iam.googleapis.com/locations/global/workforcePools/<POOL_ID>/providers/<PROVIDER_ID>`<br>*(Reference: `//iam.googleapis.com/locations/global/workforcePools/<YOUR_WORKFORCE_POOL_ID>/providers/entra-id-oidc-pool-provider`)* | *None (Not used)* |
 | **Office Manifest XML File** | `manifest-gemini.xml` (generated via `scripts/generate_manifest.py`) | `manifest-gemini.xml` (generated via `scripts/generate_manifest.py`) |
 | **User Interaction** | **Zero Google Prompts** (Automatic SSO) | User clicks "Login with Google" once per session |
 
@@ -81,7 +81,7 @@ When using Google (GSuite) authentication for document grounding, Microsoft Entr
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │ 1. Microsoft 365 Client Tier (Office App & Webview)                                    │
-│    👤 User: AlexW@5m4qby.onmicrosoft.com                                              │
+│    👤 User: alex@contoso.onmicrosoft.com                                              │
 │    🔑 Auth Mechanism: Microsoft Entra ID SSO (Office.auth.getAccessToken)              │
 └───────────────────────────────────────────┬────────────────────────────────────────────┘
                                             │ (Passes Microsoft Bearer Token)
@@ -229,7 +229,7 @@ Depending on whether you are deploying **Track 1 (WIF)** or **Track 2 (Cloud Ide
    ```text
    api://<your-gemini-frontend-domain>/<YOUR_APPLICATION_CLIENT_ID>
    ```
-   *Example:* `api://gemini-frontend-1062675944253.us-central1.run.app/85fb5428-6249-4131-9eeb-f2436d5d4d8c`
+   *Example:* `api://gemini-frontend-<YOUR_WIF_PROJECT_NUMBER>.us-central1.run.app/<YOUR_ENTRA_APP_ID>`
 3. Click **+ Add a scope**:
    - **Scope name:** `access_as_user`
    - **Who can consent:** `Admins and users`
@@ -714,16 +714,16 @@ If editing the XML files manually (`manifest-gemini.xml` (generated via `scripts
 
 | XML Element / Attribute | What to Update | Why It Must Be Updated | Example Value |
 | :--- | :--- | :--- | :--- |
-| `<Id>` *(top-level GUID)* | Unique Add-in GUID | Identifies the add-in in the Office catalog. If deploying both WIF and GSuite or running multiple environments (dev/prod), **each manifest must have a distinct GUID** so they do not overwrite each other on the Office ribbon. | `6b9f4a12-8923-4d32-bb15-99d9b89e9001` |
+| `<Id>` *(top-level GUID)* | Unique Add-in GUID | Identifies the add-in in the Office catalog. If deploying both WIF and GSuite or running multiple environments (dev/prod), **each manifest must have a distinct GUID** so they do not overwrite each other on the Office ribbon. | `00000000-0000-0000-0000-000000000001` |
 | `<ProviderName>` | Your Organization Name | Displayed in Microsoft 365 Admin Center and the Add-in info dialog to identify the publisher. | `Google Cloud Architecture Team` |
 | `<DisplayName DefaultValue="...">` | Add-in Display Title | The label displayed beneath the icon on the Microsoft Word/PowerPoint/Excel Home ribbon. | `Gemini Assistant (WIF)` |
 | `<Description DefaultValue="...">` | Add-in Description | Summary displayed to users when browsing uploaded add-ins in Office. | `Enterprise Gemini Assistant powered by Vertex AI` |
-| `<IconUrl>` / `<HighResolutionIconUrl>` | URL to icon assets | HTTPS URLs pointing to your `gemini-frontend` Cloud Run service where `icon-32.png` and `icon-80.png` are hosted. | `https://gemini-frontend-1062675944253.us-central1.run.app/assets/icon-32.png` |
-| `<SourceLocation DefaultValue="...">` | Taskpane HTML entrypoint | The exact HTTPS URL of `taskpane.html` hosted on `gemini-frontend`. Office loads this URL inside the webview iframe. | `https://gemini-frontend-1062675944253.us-central1.run.app/taskpane.html` |
-| `<AppDomains>` | Allowed domain origins | Microsoft Office restricts network calls from the Add-in webview. You must list your `gemini-frontend` domain so Office allows navigation and API calls. | `<AppDomain>https://gemini-frontend-1062675944253.us-central1.run.app</AppDomain>` |
-| `<bt:Url id="msg.Taskpane.Url" DefaultValue="...">` | Taskpane URL resource string | Office manifest uses resource string tables. Must match `<SourceLocation>`. | `https://gemini-frontend-1062675944253.us-central1.run.app/taskpane.html` |
-| `<WebApplicationInfo><Id>` | Microsoft Entra App (Client) ID | Links the Office client to your Microsoft Entra ID App Registration. Office passes this Client ID to `login.microsoftonline.com` when requesting silent SSO access tokens. | `85fb5428-6249-4131-9eeb-f2436d5d4d8c` |
-| `<WebApplicationInfo><Resource>` | Application ID URI | Must **exactly match** the Application ID URI configured in Microsoft Entra ID (Phase 1, Step 2). Office validates this against the token `aud` (audience) claim. | `api://gemini-frontend-1062675944253.us-central1.run.app/85fb5428-6249-4131-9eeb-f2436d5d4d8c` |
+| `<IconUrl>` / `<HighResolutionIconUrl>` | URL to icon assets | HTTPS URLs pointing to your `gemini-frontend` Cloud Run service where `icon-32.png` and `icon-80.png` are hosted. | `https://gemini-frontend-<YOUR_WIF_PROJECT_NUMBER>.us-central1.run.app/assets/icon-32.png` |
+| `<SourceLocation DefaultValue="...">` | Taskpane HTML entrypoint | The exact HTTPS URL of `taskpane.html` hosted on `gemini-frontend`. Office loads this URL inside the webview iframe. | `https://gemini-frontend-<YOUR_WIF_PROJECT_NUMBER>.us-central1.run.app/taskpane.html` |
+| `<AppDomains>` | Allowed domain origins | Microsoft Office restricts network calls from the Add-in webview. You must list your `gemini-frontend` domain so Office allows navigation and API calls. | `<AppDomain>https://gemini-frontend-<YOUR_WIF_PROJECT_NUMBER>.us-central1.run.app</AppDomain>` |
+| `<bt:Url id="msg.Taskpane.Url" DefaultValue="...">` | Taskpane URL resource string | Office manifest uses resource string tables. Must match `<SourceLocation>`. | `https://gemini-frontend-<YOUR_WIF_PROJECT_NUMBER>.us-central1.run.app/taskpane.html` |
+| `<WebApplicationInfo><Id>` | Microsoft Entra App (Client) ID | Links the Office client to your Microsoft Entra ID App Registration. Office passes this Client ID to `login.microsoftonline.com` when requesting silent SSO access tokens. | `<YOUR_ENTRA_APP_ID>` |
+| `<WebApplicationInfo><Resource>` | Application ID URI | Must **exactly match** the Application ID URI configured in Microsoft Entra ID (Phase 1, Step 2). Office validates this against the token `aud` (audience) claim. | `api://gemini-frontend-<YOUR_WIF_PROJECT_NUMBER>.us-central1.run.app/<YOUR_ENTRA_APP_ID>` |
 | `<WebApplicationInfo><Scopes><Scope>` | OAuth Permission Scope | **CRITICAL: Must have exactly ONE scope: `access_as_user`**. Microsoft Office manifest validation **fails immediately** if more than one `<Scope>` is declared or if the scope name does not match Entra ID. | `<Scope>access_as_user</Scope>` |
 
 #### Common Manifest Configuration Errors & Impacts
@@ -840,14 +840,14 @@ Complete reference for all environment variables supported across the three micr
 
 | Variable Name | Required / Optional | Default Value | Track 1 (WIF) Example | Track 2 (GSuite) Example | Description & Impact |
 | :--- | :---: | :---: | :--- | :--- | :--- |
-| `MICROSOFT_ENTRA_APP_ID` | **Required** | `""` | `85fb5428-6249-4131-9eeb-f2436d5d4d8c` | `your-microsoft-entra-app-id` | Entra ID Application (Client) ID. Must match the client ID in your Office manifest `<WebApplicationInfo>`. |
-| `DOWNSTREAM_BACKEND_URL` | **Required** | `""` | `https://askgemini-proxy-1062675944253.us-central1.run.app` | `https://askgemini-proxy-16933400417.us-central1.run.app` | Target HTTPS URL of the downstream `askgemini-proxy` Cloud Run service. |
-| `GE_GCP_PROJECT_ID` | Optional | `agentspace-452714` | `agentspace-wif` | `your-gemini-enterprise-project-id` | Google Cloud project hosting Discovery Engine / Gemini Enterprise. |
+| `MICROSOFT_ENTRA_APP_ID` | **Required** | `""` | `<YOUR_ENTRA_APP_ID>` | `your-microsoft-entra-app-id` | Entra ID Application (Client) ID. Must match the client ID in your Office manifest `<WebApplicationInfo>`. |
+| `DOWNSTREAM_BACKEND_URL` | **Required** | `""` | `https://askgemini-proxy-<YOUR_WIF_PROJECT_NUMBER>.us-central1.run.app` | `https://askgemini-proxy-<YOUR_PROJECT_NUMBER>.us-central1.run.app` | Target HTTPS URL of the downstream `askgemini-proxy` Cloud Run service. |
+| `GE_GCP_PROJECT_ID` | Optional | `<YOUR_GCP_PROJECT_ID>` | `<YOUR_WIF_GCP_PROJECT_ID>` | `your-gemini-enterprise-project-id` | Google Cloud project hosting Discovery Engine / Gemini Enterprise. |
 | `GE_GCP_LOCATION` | Optional | `global` | `global` | `us` | Location of Discovery Engine resources (`global`, `us`, `eu`). |
 | `USER_AUTH_MODE` | Optional | `auto` | `auto` (or `wif`) | `cloud_identity` | Authentication protocol mode: `wif` (Entra ID token exchanged with Google STS), `cloud_identity` (3-legged Google OAuth), or `auto` (auto-detected via `/aclConfig`). |
-| `MICROSOFT_ENTRA_TENANT_ID` | Optional | `""` *(any tenant)* | `464c0986-459d-42b9-a68d-aff41ccd3b16` | `your-microsoft-entra-tenant-id` | Enforces single-tenant locking. Tokens issued by other Azure tenants are rejected with `401 AUTH_INVALID_TENANT`. |
+| `MICROSOFT_ENTRA_TENANT_ID` | Optional | `""` *(any tenant)* | `<YOUR_ENTRA_TENANT_ID>` | `your-microsoft-entra-tenant-id` | Enforces single-tenant locking. Tokens issued by other Azure tenants are rejected with `401 AUTH_INVALID_TENANT`. |
 | `GOOGLE_OAUTH_CLIENT_ID` | Optional | `""` | *Not used (leave empty)* | `your-google-oauth-client-id.apps.googleusercontent.com` | Google Cloud OAuth 2.0 Web Client ID used by the taskpane for 3-legged user login in GSuite mode. Returned to frontend via `/api/config`. |
-| `WIF_AUDIENCE` | Optional | `""` *(auto-detected)* | `//iam.googleapis.com/locations/global/workforcePools/ca-entra-id-oidc-pool/providers/entra-id-oidc-pool-provider` | *Not used (leave empty)* | Explicit Google STS Workforce Pool provider audience string. If omitted, constructed from `GE_GCP_PROJECT_ID` / `GE_GCP_LOCATION`. |
+| `WIF_AUDIENCE` | Optional | `""` *(auto-detected)* | `//iam.googleapis.com/locations/global/workforcePools/<YOUR_WORKFORCE_POOL_ID>/providers/entra-id-oidc-pool-provider` | *Not used (leave empty)* | Explicit Google STS Workforce Pool provider audience string. If omitted, constructed from `GE_GCP_PROJECT_ID` / `GE_GCP_LOCATION`. |
 | `WIF_PROVIDER_NAME` | Optional | `entra-id-oidc-pool-provider` | `entra-id-oidc-pool-provider` | *Not used* | Provider resource name under the workforce pool. |
 | `REQUIRE_ENTRA_AUTH` | Optional | `false` | `false` *(in auto mode)* | `true` | When `true`, immediately rejects requests with `401 AUTH_HEADER_MISSING` if no Microsoft Entra ID token is present in the `Authorization` header. |
 | `VERBOSE_LOGGING` | Optional | `false` | `true` | `true` | When `true`, enables deep diagnostic logging in GCP Cloud Logging (token claims, headers, intermediate steps). |
@@ -862,8 +862,8 @@ Complete reference for all environment variables supported across the three micr
 
 | Variable Name | Required / Optional | Default Value | Track 1 (WIF) Example | Track 2 (GSuite) Example | Description & Impact |
 | :--- | :---: | :---: | :--- | :--- | :--- |
-| `GE_GCP_PROJECT_ID` | **Required** | `process.env.GCP_PROJECT_ID` | `agentspace-wif` | `your-gemini-enterprise-project-id` | Google Cloud project ID where Discovery Engine / Vertex AI is enabled. |
-| `GEMINI_ENTERPRISE_APP_ID` | **Required** *(in `streamassist` mode)* | `""` | `instance-demos1_1774616568648` | `your-gemini-enterprise-app-id` | Discovery Engine Engine / App ID configured in Google Cloud Console. |
+| `GE_GCP_PROJECT_ID` | **Required** | `process.env.GCP_PROJECT_ID` | `<YOUR_WIF_GCP_PROJECT_ID>` | `your-gemini-enterprise-project-id` | Google Cloud project ID where Discovery Engine / Vertex AI is enabled. |
+| `GEMINI_ENTERPRISE_APP_ID` | **Required** *(in `streamassist` mode)* | `""` | `your-gemini-enterprise-app-id` | `your-gemini-enterprise-app-id` | Discovery Engine Engine / App ID configured in Google Cloud Console. |
 | `BACKEND_MODE` | Optional | `streamassist` | `streamassist` | `streamassist` | Backend engine mode: `streamassist` (Discovery Engine Assistant API) or `vertex` (direct Vertex AI Gemini Flash + Search Datastore). |
 | `GE_GCP_LOCATION` | Optional | `global` | `global` | `us` | Regional location of the Discovery Engine engine (`global`, `us`, `eu`). |
 | `STREAM_ASSIST_ENDPOINT_LOCATION` | Optional | `global` | `global` | `us` | API endpoint subdomain routing prefix (`global` -> `discoveryengine.googleapis.com`, `us` -> `us-discoveryengine.googleapis.com`). |
@@ -882,7 +882,7 @@ Complete reference for all environment variables supported across the three micr
 
 | Variable Name | Required / Optional | Default Value | Track 1 (WIF) Example | Track 2 (GSuite) Example | Description & Impact |
 | :--- | :---: | :---: | :--- | :--- | :--- |
-| `GEMINI_PROXY_URL` | Optional | `""` *(auto-derived from origin or `/api/config`)* | `https://auth-proxy-1062675944253.us-central1.run.app/askGeminiEnterprise` | `https://auth-proxy-16933400417.us-central1.run.app/askGeminiEnterprise` | Injected into the taskpane bundle or environment config to specify the `auth-proxy` entrypoint. |
+| `GEMINI_PROXY_URL` | Optional | `""` *(auto-derived from origin or `/api/config`)* | `https://auth-proxy-<YOUR_WIF_PROJECT_NUMBER>.us-central1.run.app/askGeminiEnterprise` | `https://auth-proxy-<YOUR_PROJECT_NUMBER>.us-central1.run.app/askGeminiEnterprise` | Injected into the taskpane bundle or environment config to specify the `auth-proxy` entrypoint. |
 | `PORT` | Optional | `80` | `80` | `80` | Web server HTTP listen port. |
 
 ---

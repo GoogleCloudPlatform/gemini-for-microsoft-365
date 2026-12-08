@@ -20,7 +20,7 @@
  * Handles silent token acquisition via Office.auth.getAccessToken(),
  * token caching, fallback consent dialogs, and JWT payload parsing.
  * 
- * @author Sathya AG & Antigravity Team
+ * @author Google Cloud
  */
 
 let cachedToken = null;
@@ -34,9 +34,8 @@ let cachedUserProfile = null;
  * `process.env.GEMINI_PROXY_URL` with a string, but it does not create a
  * `process` global. The previous `typeof process !== 'undefined' && ...`
  * guards were therefore always false in the browser: every deployment whose
- * hostname is not special-cased (anything other than the shared 16933400417
- * and WIF services) fell back to http://localhost:8080, so chat, slash
- * commands, history and /api/config never reached the configured auth proxy.
+ * hostname was not special-cased fell back to http://localhost:8080, so chat,
+ * slash commands, history and /api/config never reached the configured auth proxy.
  */
 export const BUILD_TIME_PROXY_URL = (() => {
   try {
@@ -603,7 +602,7 @@ export function isGoogleTokenValid() {
 /**
  * Initiates the 3-Legged Google OAuth Sign-In flow using Office Dialog API.
  * 
- * @param {string|null} loginHint - Email hint (e.g. scim@jeansson.demo.altostrat.com)
+ * @param {string|null} loginHint - Email hint (e.g. user@example.com)
  * @param {string} prompt - OAuth prompt mode ('select_account' or 'none')
  * @returns {Promise<{status: string, token?: string, error?: string}>}
  */

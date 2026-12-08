@@ -125,7 +125,7 @@ interface ExcelChartEditSpec {
 ### 4.2 Key Functions & Algorithms
 
 #### 4.2.1 Extraction Engine (`extractExcelChartEditSpec`)
-Located in [`microsoft-addin/src/adapters/ExcelAdapter.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/adapters/ExcelAdapter.js):
+Located in [`microsoft-addin/src/adapters/ExcelAdapter.js`](../../../microsoft-addin/src/adapters/ExcelAdapter.js):
 ```javascript
 export function extractExcelChartEditSpec(text, htmlContent = "", prompt = "") {
   const combined = (text || "") + "\n" + (htmlContent ? htmlContent.replace(/<[^>]+>/g, " ") : "");
@@ -225,7 +225,7 @@ export async function applyChartModification(editSpec) {
 
 ## 6. Testing & Validation Strategy
 
-1. **Unit Test Coverage ([`microsoft-addin/tests/excel.test.mjs`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/tests/excel.test.mjs))**:
+1. **Unit Test Coverage ([`microsoft-addin/tests/excel.test.mjs`](../../../microsoft-addin/tests/excel.test.mjs))**:
    - `UT-5`: Parses fenced ````excel-chart-edit```` blocks and normalizes properties.
    - `UT-20`: Verifies natural language chart modification prompts render **"🔄 Update Chart"** without taxonomy collisions.
    - `UT-21`: Validates intent-based conversion from regular chart blocks to edit specs.

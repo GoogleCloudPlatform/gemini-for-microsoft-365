@@ -50,13 +50,6 @@ datastore-docs/
 generate_*.js
 generate_*.py
 patch_*.py
-CHICOS_MARKETING_DEMO_TRACK.md
 
 manifest*.xml
 */manifest*.xml
-
-# CodeMender Cache
-.cm_project
-.cm_project/
-**/.cm_project
-**/.cm_project/**

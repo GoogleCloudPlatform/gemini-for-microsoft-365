@@ -17,7 +17,7 @@
 /**
  * Webpack Configuration for Gemini for Microsoft 365
  * 
- * @author Sathya AG, Principal Architect, Google
+ * @author Google Cloud
  */
 
 /* eslint-disable no-undef */

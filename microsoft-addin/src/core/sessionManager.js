@@ -21,7 +21,7 @@
  * and seamless switching across chat threads with surface-isolation support
  * (Word sessions are separated from Excel and PowerPoint sessions).
  * 
- * @author Sathya AG, Principal Architect, Google
+ * @author Google Cloud
  */
 
 const STORAGE_KEY = 'gemini_o365_chat_sessions_v1';

@@ -1,5 +1,5 @@
 # GE Office 365 Assistant Auth-Proxy Service
-**Author:** Carlos Augusto, Principal Architect, Google  
+**Author:** Google Cloud  
 **License:** Apache-2.0  
 
 A decoupled, lightweight **FastAPI Python microservice** running on Google Cloud Run that validates **Microsoft Entra ID (Azure AD)** Single Sign-On JWT tokens and securely extracts authenticated end-user identities for the **GE Office 365 Assistant Add-On** (PowerPoint, Excel, Word).

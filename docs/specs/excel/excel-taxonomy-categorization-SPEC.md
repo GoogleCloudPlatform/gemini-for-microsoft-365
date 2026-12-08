@@ -108,7 +108,7 @@ interface ExcelTaxonomySpec {
 ### 4.2 Key Functions & Algorithms
 
 #### 4.2.1 Extraction & Normalization Engine
-Located in [`microsoft-addin/src/adapters/ExcelAdapter.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/adapters/ExcelAdapter.js):
+Located in [`microsoft-addin/src/adapters/ExcelAdapter.js`](../../../microsoft-addin/src/adapters/ExcelAdapter.js):
 ```javascript
 export function normalizeTaxonomySpec(spec) {
   if (!spec || typeof spec !== "object") return null;
@@ -192,9 +192,9 @@ export async function applyTaxonomyCategorization(context, sheet, spec) {
 
 ## 5. UI / UX Integration
 
-1. **Quick Action Chips ([`chips.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/taskpanes/excel/chips.js))**:
+1. **Quick Action Chips ([`chips.js`](../../../microsoft-addin/src/taskpanes/excel/chips.js))**:
    - `selectionChips.chipCategorizeTaxonomy` mounts **"🏷️ Categorize Taxonomy"** when text columns are selected.
-2. **Response Action Button ([`responseActions.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/taskpanes/excel/responseActions.js))**:
+2. **Response Action Button ([`responseActions.js`](../../../microsoft-addin/src/taskpanes/excel/responseActions.js))**:
    - Mounts `<button class="action-btn insert-taxonomy-btn">🏷️ Insert Categories Column</button>`.
    - Includes strict intent and anti-collision guards to avoid triggering on chart edits or summary insights.
 
@@ -202,7 +202,7 @@ export async function applyTaxonomyCategorization(context, sheet, spec) {
 
 ## 6. Testing & Validation Strategy
 
-1. **Unit Test Coverage ([`microsoft-addin/tests/excel.test.mjs`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/tests/excel.test.mjs))**:
+1. **Unit Test Coverage ([`microsoft-addin/tests/excel.test.mjs`](../../../microsoft-addin/tests/excel.test.mjs))**:
    - `UT-7`: `normalizeTaxonomySpec` defaults target column to adjacent column (`Col B -> Col C`), validates row spans, and computes category frequency distributions.
    - `UT-8`: `extractExcelTaxonomySpec` extracts and validates fenced ````excel-taxonomy```` JSON blocks.
    - `UT-9`: `extractExcelTaxonomySpec` accurately parses fallback markdown classification tables.

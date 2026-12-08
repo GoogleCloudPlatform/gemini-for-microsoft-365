@@ -2,8 +2,7 @@
 
 *   **Status**: proposed | accepted | deprecated | superseded by [NNNN]
 *   **Date**: YYYY-MM-DD
-*   **Deciders**: [LDAPs / handles]
-*   **Shortlink**: [go/link-placeholder]
+*   **Deciders**: [Team / Owners]
 
 ## Context and Problem Statement
 

@@ -1,5 +1,5 @@
 # Developer Architecture & System Evolution Guide: Gemini for Microsoft 365
-**Author:** Carlos Augusto, Principal Architect, Google  
+**Author:** Google Cloud  
 **License:** Apache-2.0  
 
 > **Target Audience:** Backend & Frontend Developers, Cloud Architects, and DevOps Engineers  
@@ -8,8 +8,8 @@
 > 
 > | Identity Track | GCP Cloud Run Project | Discovery Engine Project & Location | Entra ID Client ID | Auth Mode |
 > | :--- | :--- | :--- | :--- | :--- |
-> | **Track 1: WIF (SSO)** | `agentspace-wif` (`1062675944253`) | `agentspace-wif` (`global`) | `85fb5428-6249-4131-9eeb-f2436d5d4d8c` | `auto` / `wif` |
-> | **Track 2: Cloud Identity** | `agentspace-452714` (`16933400417`) | `your-gemini-enterprise-project-id` (`us`) | `your-microsoft-entra-app-id` | `cloud_identity` |
+> | **Track 1: WIF (SSO)** | `<YOUR_WIF_GCP_PROJECT_ID>` (`<YOUR_WIF_PROJECT_NUMBER>`) | `<YOUR_WIF_GCP_PROJECT_ID>` (`global`) | `<YOUR_ENTRA_APP_ID>` | `auto` / `wif` |
+> | **Track 2: Cloud Identity** | `<YOUR_GCP_PROJECT_ID>` (`<YOUR_PROJECT_NUMBER>`) | `your-gemini-enterprise-project-id` (`us`) | `your-microsoft-entra-app-id` | `cloud_identity` |
 
 ---
 
@@ -52,7 +52,7 @@ The architecture enforces **two distinct, decoupled security perimeters**:
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │ 1. Microsoft 365 Client Tier (Office App & Webview)                                    │
-│    👤 User: AlexW@5m4qby.onmicrosoft.com                                              │
+│    👤 User: alex@contoso.onmicrosoft.com                                              │
 │    🔑 Auth Mechanism: Microsoft Entra ID SSO (Office.auth.getAccessToken)              │
 └───────────────────────────────────────────┬────────────────────────────────────────────┘
                                             │ (Passes Microsoft Bearer Token)
@@ -66,7 +66,7 @@ The architecture enforces **two distinct, decoupled security perimeters**:
                                             ▼
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
 │ 3. Google Gemini Enterprise Tier (Discovery Engine / Google Drive)                     │
-│    👤 User: caugusto@google.com                                                        │
+│    👤 User: user@example.com                                                           │
 │    🔑 Auth Mechanism: Google 3-Legged OAuth                                            │
 │    🎯 Purpose: "Which Google Drive files and Cloud Identity permissions does user have?"│
 └────────────────────────────────────────────────────────────────────────────────────────┘
@@ -147,8 +147,8 @@ jwks_client = jwt.PyJWKClient(JWKS_URL)
 
 #### 2. Multi-Audience & Client ID Matching
 Tokens issued by Microsoft Entra ID for Office Add-ins can contain either:
-- The raw Application (client) ID GUID: `b990d644-e47b-4575-97b3-2067c488042b`
-- The full Application ID URI: `api://gemini-frontend-16933400417.us-central1.run.app/b990d644-e47b-4575-97b3-2067c488042b`
+- The raw Application (client) ID GUID: `<YOUR_ENTRA_APP_ID>`
+- The full Application ID URI: `api://gemini-frontend-<YOUR_PROJECT_NUMBER>.us-central1.run.app/<YOUR_ENTRA_APP_ID>`
 
 `authproxy/main.py` dynamically validates all formats to prevent false-negative authentication rejections.
 
@@ -214,23 +214,23 @@ GET https://{location}-discoveryengine.googleapis.com/v1/projects/{project_id}/l
 > **Required IAM Role**: To perform this auto-discovery call, the `auth-proxy` runtime identity (`gemini-office365-sa`) requires the `roles/discoveryengine.viewer` IAM role on the target GCP project.
 
 **Live Response Shapes:**
-- **Google Cloud Identity / Google Workspace (`agentspace-452714`)**:
+- **Google Cloud Identity / Google Workspace (`<YOUR_GCP_PROJECT_ID>`)**:
   ```json
   {
-    "name": "projects/16933400417/locations/global/aclConfig",
+    "name": "projects/<YOUR_PROJECT_NUMBER>/locations/global/aclConfig",
     "idpConfig": {
       "idpType": "GSUITE"
     }
   }
   ```
-- **Workforce Identity Federation (`agentspace-wif`)**:
+- **Workforce Identity Federation (`<YOUR_WIF_GCP_PROJECT_ID>`)**:
   ```json
   {
-    "name": "projects/1062675944253/locations/global/aclConfig",
+    "name": "projects/<YOUR_WIF_PROJECT_NUMBER>/locations/global/aclConfig",
     "idpConfig": {
       "idpType": "THIRD_PARTY",
       "externalIdpConfig": {
-        "workforcePoolName": "locations/global/workforcePools/ca-entra-id-oidc-pool"
+        "workforcePoolName": "locations/global/workforcePools/<YOUR_WORKFORCE_POOL_ID>"
       }
     }
   }
@@ -313,11 +313,11 @@ In `geminiproxy` (`askgemini-proxy`), if `X-End-User-Google-Token` is absent:
 | Entity | Value |
 | :--- | :--- |
 | **Service Account Name** | `gemini-office365-sa` |
-| **Service Account Email** | `gemini-office365-sa@agentspace-452714.iam.gserviceaccount.com` |
+| **Service Account Email** | `gemini-office365-sa@<YOUR_GCP_PROJECT_ID>.iam.gserviceaccount.com` |
 | **Description** | Dedicated runtime identity for `auth-proxy` to invoke downstream backend services |
 
 ### 5.2 IAM Roles Assigned
-1. **`roles/logging.logWriter`** (Project-level on `agentspace-452714`):
+1. **`roles/logging.logWriter`** (Project-level on `<YOUR_GCP_PROJECT_ID>`):
    - Enables `auth-proxy` to emit structured logs directly into Google Cloud Logging.
 2. **`roles/run.invoker`** (Service-level on Cloud Run `askgemini-proxy`):
    - Grants `gemini-office365-sa` explicit permission to invoke the private `askgemini-proxy` service.
@@ -333,20 +333,19 @@ In `geminiproxy` (`askgemini-proxy`), if `X-End-User-Google-Token` is absent:
 ### 6.1 Summary of Changed & Created Files
 
 ```
-retail-gemini-for-office-365/
+gemini-for-office-365/
 ├── authproxy/                                # [NEW MICROSERVICE]
 │   ├── main.py                               # FastAPI auth gateway, token validator, S2S client
 │   ├── requirements.txt                      # Python dependencies (fastapi, pyjwt, cryptography, google-auth, requests)
 │   ├── Dockerfile                            # Python 3.11-slim container image specification
 │   ├── test_authproxy.py                     # Unit & integration tests for authproxy
-│   ├── .env.example                          # Environment configuration template
 │   └── README.md                             # Microservice documentation & Swagger endpoints
 ├── geminiproxy/
 │   └── index.js                              # [MODIFIED] Added X-End-User-* header extraction & user attribution
 ├── manifest-wif.xml                          # [CONFIG] Office 365 manifest for WIF with <WebApplicationInfo> SSO binding
 ├── manifest-gsuite.xml                       # [CONFIG] Office 365 manifest for GSuite / Cloud Identity
 ├── docs/deployment/cloud-run-deployment-guide.md # [DOC] Live GCP deployment runbook, endpoints & IAM state
-└── DEVELOPER_ARCHITECTURE_GUIDE.md           # [DOC] This document
+└── docs/architecture/developer-architecture-guide.md # [DOC] This document
 ```
 
 ---
@@ -476,7 +475,7 @@ Update `getActiveProxyUrl()` and `askGeminiEnterprise()` to call `auth-proxy` wi
 import { getOfficeAuthToken } from './authService.js';
 
 // Default endpoint points to auth-proxy
-const DEFAULT_AUTH_PROXY_URL = 'https://auth-proxy-16933400417.us-central1.run.app/askGeminiEnterprise';
+const DEFAULT_AUTH_PROXY_URL = 'https://auth-proxy-<YOUR_PROJECT_NUMBER>.us-central1.run.app/askGeminiEnterprise';
 
 export function getActiveProxyUrl() {
   if (typeof window !== 'undefined' && window.localStorage) {
@@ -542,8 +541,8 @@ Ensure [`manifest-wif.xml`](manifest-wif.xml) or [`manifest-gsuite.xml`](manifes
 For WIF (`manifest-wif.xml`):
 ```xml
   <WebApplicationInfo>
-    <Id>85fb5428-6249-4131-9eeb-f2436d5d4d8c</Id>
-    <Resource>api://gemini-frontend-1062675944253.us-central1.run.app/85fb5428-6249-4131-9eeb-f2436d5d4d8c</Resource>
+    <Id><YOUR_ENTRA_APP_ID></Id>
+    <Resource>api://gemini-frontend-<YOUR_WIF_PROJECT_NUMBER>.us-central1.run.app/<YOUR_ENTRA_APP_ID></Resource>
     <Scopes>
       <Scope>access_as_user</Scope>
     </Scopes>
@@ -590,10 +589,10 @@ source venv/bin/activate
 pip install -r requirements.txt
 
 # 3. Configure local environment
-export MICROSOFT_ENTRA_APP_ID="b990d644-e47b-4575-97b3-2067c488042b"
+export MICROSOFT_ENTRA_APP_ID="<YOUR_ENTRA_APP_ID>"
 export REQUIRE_ENTRA_AUTH="false"    # Set to false to bypass auth locally
 export VERBOSE_LOGGING="true"
-export DOWNSTREAM_BACKEND_URL="https://askgemini-proxy-16933400417.us-central1.run.app"
+export DOWNSTREAM_BACKEND_URL="https://askgemini-proxy-<YOUR_PROJECT_NUMBER>.us-central1.run.app"
 
 # 4. Run unit tests
 python3 -m unittest test_authproxy.py
@@ -607,7 +606,7 @@ python3 main.py
 ### 9.2 Cloud Logging Queries (Log Explorer)
 
 To inspect logs in Google Cloud Console:
-👉 **[Open GCP Logs Explorer for `auth-proxy`](https://console.cloud.google.com/logs/query;query=resource.type%3D%22cloud_run_revision%22%0Aresource.labels.service_name%3D%22auth-proxy%22?project=agentspace-452714)**
+👉 **[Open GCP Logs Explorer for `auth-proxy`](https://console.cloud.google.com/logs/query;query=resource.type%3D%22cloud_run_revision%22%0Aresource.labels.service_name%3D%22auth-proxy%22?project=<YOUR_GCP_PROJECT_ID>)**
 
 #### Filter 1: View all requests and extracted end-user claims
 ```text
@@ -672,12 +671,12 @@ For engineering teams upgrading their existing add-in or backend codebase to thi
    ```
 
 3. **Configure Manifest (`manifest-wif.xml` or `manifest-gsuite.xml`)**:
-   - Ensure `<SourceLocation>` points to your frontend hosting domain (e.g., `https://gemini-frontend-1062675944253.us-central1.run.app/taskpane.html`).
+   - Ensure `<SourceLocation>` points to your frontend hosting domain (e.g., `https://gemini-frontend-<YOUR_WIF_PROJECT_NUMBER>.us-central1.run.app/taskpane.html`).
    - Configure `<WebApplicationInfo>` with the exact Application ID URI:
      ```xml
      <WebApplicationInfo>
-       <Id>85fb5428-6249-4131-9eeb-f2436d5d4d8c</Id>
-       <Resource>api://gemini-frontend-1062675944253.us-central1.run.app/85fb5428-6249-4131-9eeb-f2436d5d4d8c</Resource>
+       <Id><YOUR_ENTRA_APP_ID></Id>
+       <Resource>api://gemini-frontend-<YOUR_WIF_PROJECT_NUMBER>.us-central1.run.app/<YOUR_ENTRA_APP_ID></Resource>
        <Scopes>
          <Scope>access_as_user</Scope>
        </Scopes>

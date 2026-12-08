@@ -73,33 +73,48 @@ class TestAuthProxy(unittest.TestCase):
     def test_extract_user_from_payload_with_raw_token(self):
         """Verify claim extraction helper properly captures user identity and raw token."""
         mock_payload = {
-            "preferred_username": "alexw@5m4qby.onmicrosoft.com",
+            "preferred_username": "alex@contoso.onmicrosoft.com",
             "name": "Alex Wilber",
             "tid": "tenant-abc-123",
             "oid": "user-oid-456",
             "sub": "subject-789"
         }
         user = extract_user_from_payload(mock_payload, raw_token="mock_raw_jwt_token_123")
-        self.assertEqual(user.user_id, "alexw@5m4qby.onmicrosoft.com")
+        self.assertEqual(user.user_id, "alex@contoso.onmicrosoft.com")
         self.assertEqual(user.raw_token, "mock_raw_jwt_token_123")
 
     def test_resolve_end_user_google_token_gsuite(self):
         """Verify resolve_end_user_google_token correctly determines cloud_identity mode for GSUITE projects."""
+        from unittest.mock import patch
         from main import resolve_end_user_google_token
-        user = AuthenticatedUser(user_id="alexw@5m4qby.onmicrosoft.com", raw_token="mock_jwt")
-        token, mode, diag = resolve_end_user_google_token(user, project_id="agentspace-452714", location="global")
+        user = AuthenticatedUser(user_id="alex@contoso.onmicrosoft.com", raw_token="mock_jwt")
+        with patch("main.get_discovery_engine_acl_config", return_value={"idpConfig": {"idpType": "GSUITE"}}), \
+             patch("main.mint_user_google_token_via_dwd", return_value=None):
+            token, mode, diag = resolve_end_user_google_token(user, project_id="test-gcp-project", location="global")
         self.assertEqual(mode, "cloud_identity")
         self.assertIn("discovered_idp_type", diag)
         self.assertEqual(diag["discovered_idp_type"], "GSUITE")
 
     def test_resolve_end_user_google_token_wif(self):
         """Verify resolve_end_user_google_token correctly determines wif mode for THIRD_PARTY projects."""
+        from unittest.mock import patch
         from main import resolve_end_user_google_token
-        user = AuthenticatedUser(user_id="alexw@5m4qby.onmicrosoft.com", raw_token="mock_jwt")
-        token, mode, diag = resolve_end_user_google_token(user, project_id="agentspace-wif", location="global")
+        user = AuthenticatedUser(user_id="alex@contoso.onmicrosoft.com", raw_token="mock_jwt")
+        mock_wif_acl = {
+            "idpConfig": {
+                "idpType": "THIRD_PARTY",
+                "externalIdpConfig": {
+                    "workforcePoolName": "locations/global/workforcePools/test-entra-oidc-pool"
+                }
+            }
+        }
+        with patch("main.get_discovery_engine_acl_config", return_value=mock_wif_acl), \
+             patch("main.exchange_entra_jwt_for_wif_token", return_value="mock-wif-token"):
+            token, mode, diag = resolve_end_user_google_token(user, project_id="test-wif-project", location="global")
         self.assertEqual(mode, "wif")
+        self.assertEqual(token, "mock-wif-token")
         self.assertIn("workforce_pool", diag)
-        self.assertEqual(diag["workforce_pool"], "locations/global/workforcePools/ca-entra-id-oidc-pool")
+        self.assertEqual(diag["workforce_pool"], "locations/global/workforcePools/test-entra-oidc-pool")
 
     def test_entra_issuer_validation_logic(self):
         """Verify strict tenant issuer validation accepts genuine tenant issuers and rejects foreign/spoofed issuers."""

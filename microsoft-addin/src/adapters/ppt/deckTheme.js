@@ -26,7 +26,7 @@
  * degrades silently back to neutral defaults that respect the deck theme
  * (i.e. we simply do not set a property and let PowerPoint apply the theme value).
  *
- * @author Sathya AG, Principal Architect, Google
+ * @author Google Cloud
  */
 
 /* ------------------------------------------------------------------ */

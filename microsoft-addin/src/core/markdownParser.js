@@ -17,7 +17,7 @@
 /**
  * Enterprise Markdown & Multimodal Visual Component Parser for Microsoft Office
  * 
- * @author Sathya AG, Principal Architect, Google
+ * @author Google Cloud
  */
 
 import { renderChartHtml } from './chartRenderer.js';

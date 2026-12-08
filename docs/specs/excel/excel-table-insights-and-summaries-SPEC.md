@@ -89,10 +89,10 @@ sequenceDiagram
 
 | Component / Class | File | Responsibility |
 | :--- | :--- | :--- |
-| `ExcelInsightsService` | [`microsoft-addin/src/adapters/ExcelInsightsService.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/adapters/ExcelInsightsService.js) | Data extraction, statistical pre-parsing, prompt synthesis, matrix normalization, and worksheet insertion. |
-| `ExcelAdapter` | [`microsoft-addin/src/adapters/ExcelAdapter.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/adapters/ExcelAdapter.js) | Host adapter exposing `extractInsightsSummaryTable`, `insertInsightsSummaryTable`, and coordinating multi-action buttons. |
-| `ResponseActions` | [`microsoft-addin/src/taskpanes/excel/responseActions.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/taskpanes/excel/responseActions.js) | Renders **"📊 Insert Insights Summary Table"** button with anti-collision checks. |
-| `Chips` | [`microsoft-addin/src/taskpanes/excel/chips.js`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/src/taskpanes/excel/chips.js) | Prompt chips: `chipTableInsightsSel`, `chipTableInsightsSheet`, and `chipExecutiveSummary`. |
+| `ExcelInsightsService` | [`microsoft-addin/src/adapters/ExcelInsightsService.js`](../../../microsoft-addin/src/adapters/ExcelInsightsService.js) | Data extraction, statistical pre-parsing, prompt synthesis, matrix normalization, and worksheet insertion. |
+| `ExcelAdapter` | [`microsoft-addin/src/adapters/ExcelAdapter.js`](../../../microsoft-addin/src/adapters/ExcelAdapter.js) | Host adapter exposing `extractInsightsSummaryTable`, `insertInsightsSummaryTable`, and coordinating multi-action buttons. |
+| `ResponseActions` | [`microsoft-addin/src/taskpanes/excel/responseActions.js`](../../../microsoft-addin/src/taskpanes/excel/responseActions.js) | Renders **"📊 Insert Insights Summary Table"** button with anti-collision checks. |
+| `Chips` | [`microsoft-addin/src/taskpanes/excel/chips.js`](../../../microsoft-addin/src/taskpanes/excel/chips.js) | Prompt chips: `chipTableInsightsSel`, `chipTableInsightsSheet`, and `chipExecutiveSummary`. |
 
 ---
 
@@ -192,7 +192,7 @@ Converts string values like `"$1,428.25"`, `"-5.4%"`, and `"\$250"` into genuine
 
 ## 6. Testing & Validation Strategy
 
-1. **Automated Unit Tests ([`microsoft-addin/tests/excel.test.mjs`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/tests/excel.test.mjs))**:
+1. **Automated Unit Tests ([`microsoft-addin/tests/excel.test.mjs`](../../../microsoft-addin/tests/excel.test.mjs))**:
    - `UT-16`: `extractInsightsSummaryTable` extracts full table matrix without false-triggering taxonomy categorizer.
    - `UT-17`: `renderResponseActions` mounts **"📊 Insert Insights Summary Table"** for table insight responses.
    - `UT-18`: Scoped action buttons ensure Taxonomy Categorizer and Insights buttons are disambiguated.

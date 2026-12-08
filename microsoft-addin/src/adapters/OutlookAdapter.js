@@ -20,7 +20,7 @@
  * Supports MessageRead and MessageCompose modes, full email thread envelope ingestion,
  * smart replies, action item extraction, calendar appointment creation, and in-body insertion.
  * 
- * @author Sathya AG, Principal Architect, Google
+ * @author Google Cloud
  */
 
 export class OutlookAdapter {

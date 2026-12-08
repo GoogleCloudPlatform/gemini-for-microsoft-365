@@ -2,8 +2,7 @@
 
 *   **Status**: accepted
 *   **Date**: 2026-08-30
-*   **Deciders**: veeravigneshk
-*   **Shortlink**: [go/gemini-o365-adr-0001](https://goto.google.com/gemini-o365-adr-0001)
+*   **Deciders**: Engineering Team
 
 ## Context and Problem Statement
 
