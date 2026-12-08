@@ -17,7 +17,7 @@
 /**
  * Host Adapter Factory for Microsoft 365 (Word, PowerPoint, Excel)
  * 
- * @author Sathya AG, Principal Architect, Google
+ * @author Google Cloud
  */
 
 import { WordAdapter } from './WordAdapter.js';

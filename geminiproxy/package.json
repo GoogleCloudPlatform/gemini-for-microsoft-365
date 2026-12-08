@@ -23,11 +23,11 @@
     "word",
     "excel"
   ],
-  "author": "Sathya AG, Principal Architect, Google",
+  "author": "Google Cloud",
   "license": "Apache-2.0",
   "dependencies": {
     "@google-cloud/aiplatform": "^6.10.0",
-    "@google-cloud/discoveryengine": "^2.8.0",
+    "@google-cloud/discoveryengine": "^2.9.0",
     "@google-cloud/functions-framework": "^3.4.0",
     "@google/genai": "^1.7.0",
     "cors": "^2.8.5",

@@ -23,7 +23,7 @@
  * Integrates with ExcelInsightsService for table insights, executive summaries,
  * statistical pre-parsing, and worksheet manipulation.
  * 
- * @author Sathya AG, Principal Architect, Google
+ * @author Google Cloud
  */
 
 import { ExcelInsightsService } from './ExcelInsightsService.js';

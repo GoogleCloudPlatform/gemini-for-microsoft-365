@@ -21,7 +21,7 @@
  * and renders high-DPI corporate charts (Pie, Doughnut, Bar, Column, Line)
  * to Base64 PNG images for taskpane display and native PowerPoint/Word/Excel insertion.
  * 
- * @author Sathya AG, Principal Architect, Google
+ * @author Google Cloud
  */
 
 const PALETTE = [

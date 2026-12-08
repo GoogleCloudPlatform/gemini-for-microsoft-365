@@ -2,7 +2,7 @@
 
 - **Status:** Proposed
 - **Date:** 2026-08-29
-- **Author:** C. Schiele (github:shazbot996, ldap:schiele) — Excel adapter track
+- **Author:** Engineering Team — Excel adapter track
 - **Affects:** `microsoft-addin/src/taskpane/*`, `microsoft-addin/webpack.config.js`, `microsoft-addin/manifest*.xml` (optional, Phase 3)
 - **Does not affect:** `geminiproxy/`, `microsoft-addin/src/core/geminiClient.js` wire protocol
 

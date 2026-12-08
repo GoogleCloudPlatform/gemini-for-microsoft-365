@@ -21,7 +21,7 @@
  * and host-adaptive document intelligence for Word, PowerPoint, and Excel.
  * Styled in accordance with Google Material 3 / Gemini in Google Docs design system.
  * 
- * @author Sathya AG, Principal Architect, Google
+ * @author Google Cloud
  */
 
 import { askGeminiEnterprise, askGeminiEnterpriseStream, getActiveProxyUrl, setProxyUrlOverride, fetchEnterpriseSessions, deleteEnterpriseSession } from '../core/geminiClient.js';

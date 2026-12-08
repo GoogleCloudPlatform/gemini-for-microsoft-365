@@ -212,7 +212,7 @@ Injects:
 
 ## 6. Testing & Validation Strategy
 
-1. **Unit Test Coverage ([`microsoft-addin/tests/excel.test.mjs`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/tests/excel.test.mjs))**:
+1. **Unit Test Coverage ([`microsoft-addin/tests/excel.test.mjs`](../../../microsoft-addin/tests/excel.test.mjs))**:
    - `UT-1`: Bidirectional `columnIndexToLetter` & `letterToColumnIndex` conversions across single and multi-letter columns (A, B, Z, AA, AB).
    - `UT-2`: Range address decomposition for single cells, 2D bounded grids (`$B$2:$D$10`), and sheet prefixes.
    - `UT-2b`: Column-only spans (`A:D`, `B:B`) and bounded resolution (`resolveRangeAddress`).

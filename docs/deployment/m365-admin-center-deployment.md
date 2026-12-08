@@ -1,5 +1,5 @@
 # Centralized Enterprise Deployment Guide (Microsoft 365 Admin Center)
-**Author:** Carlos Augusto, Principal Architect, Google  
+**Author:** Google Cloud  
 **License:** Apache-2.0  
 
 This guide provides step-by-step instructions for IT Administrators, Global Admins, and Exchange/Application Administrators to deploy and roll out the **Gemini Enterprise (Agentspace)** Microsoft 365 Add-in across an entire organization or targeted pilot groups using the **Microsoft 365 Admin Center**.
@@ -84,12 +84,12 @@ To deploy add-ins centrally, your account must have one of the following directo
 ### Manifest Files & Hosted URLs
 - **Track 1 (WIF Architecture):**
   - **Manifest File:** [`manifest-wif.xml`](manifest-wif.xml)
-  - **Manifest URL:** `https://gemini-frontend-1062675944253.us-central1.run.app/manifest-wif.xml`
-  - **Hosted Add-in UI:** `https://gemini-frontend-1062675944253.us-central1.run.app/taskpane.html`
+  - **Manifest URL:** `https://gemini-frontend-<YOUR_WIF_PROJECT_NUMBER>.us-central1.run.app/manifest-wif.xml`
+  - **Hosted Add-in UI:** `https://gemini-frontend-<YOUR_WIF_PROJECT_NUMBER>.us-central1.run.app/taskpane.html`
 - **Track 2 (GSuite / Cloud Identity Architecture):**
   - **Manifest File:** [`manifest-gsuite.xml`](manifest-gsuite.xml)
-  - **Manifest URL:** `https://gemini-frontend-16933400417.us-central1.run.app/manifest-gsuite.xml`
-  - **Hosted Add-in UI:** `https://gemini-frontend-16933400417.us-central1.run.app/taskpane.html`
+  - **Manifest URL:** `https://gemini-frontend-<YOUR_PROJECT_NUMBER>.us-central1.run.app/manifest-gsuite.xml`
+  - **Hosted Add-in UI:** `https://gemini-frontend-<YOUR_PROJECT_NUMBER>.us-central1.run.app/taskpane.html`
 
 ---
 
@@ -135,12 +135,12 @@ Microsoft 365 admin center
 2. Under **Choose how to upload the app**, choose according to your architecture track:
    - **For WIF Deployment (Option A - URL):**
      ```text
-     https://gemini-frontend-1062675944253.us-central1.run.app/manifest-wif.xml
+     https://gemini-frontend-<YOUR_WIF_PROJECT_NUMBER>.us-central1.run.app/manifest-wif.xml
      ```
      *(Or upload file [`manifest-wif.xml`](manifest-wif.xml))*
    - **For GSuite Deployment (Option A - URL):**
      ```text
-     https://gemini-frontend-16933400417.us-central1.run.app/manifest-gsuite.xml
+     https://gemini-frontend-<YOUR_PROJECT_NUMBER>.us-central1.run.app/manifest-gsuite.xml
      ```
      *(Or upload file [`manifest-gsuite.xml`](manifest-gsuite.xml))*
 3. Click **Validate**.
@@ -155,7 +155,7 @@ Microsoft 365 admin center
 │                                                                                        │
 │ Choose how to upload the app:                                                          │
 │ (o) Provide link to manifest file                                                      │
-│     [ https://gemini-frontend-1062675944253.us-central1.run.app/manifest-wif.xml       ] │
+│     [ https://gemini-frontend-<YOUR_WIF_PROJECT_NUMBER>.us-central1.run.app/manifest-wif.xml       ] │
 │ ( ) Upload manifest file (.xml) from device                                            │
 │                                                                                        │
 │                                                                 [ Validate ]           │
@@ -225,7 +225,7 @@ To ensure that end users experience **zero permission popups** when opening the 
    👉 [https://entra.microsoft.com](https://entra.microsoft.com)
 2. In the left navigation, go to **Applications** > **App registrations**.
 3. Click the **All applications** tab and select the Gemini Add-in application:
-   - **Application (client) ID:** `b990d644-e47b-4575-97b3-2067c488042b`
+   - **Application (client) ID:** `<YOUR_ENTRA_APP_ID>`
 
 ### Step 4.2: Grant Admin Consent for API Permissions
 1. Under the **Manage** menu, select **API permissions**.
@@ -260,7 +260,7 @@ To ensure that end users experience **zero permission popups** when opening the 
 1. In the left navigation of the app registration, select **Expose an API**.
 2. Verify that the **Application ID URI** is configured to match the frontend hosting domain:
    ```text
-   api://gemini-frontend-16933400417.us-central1.run.app/b990d644-e47b-4575-97b3-2067c488042b
+   api://gemini-frontend-<YOUR_PROJECT_NUMBER>.us-central1.run.app/<YOUR_ENTRA_APP_ID>
    ```
    *(Ensure there is no trailing slash).*
 3. Under **Authorized client applications**, ensure the 3 official Microsoft 365 client applications are pre-authorized with the `access_as_user` scope:
@@ -276,7 +276,7 @@ To ensure that end users experience **zero permission popups** when opening the 
 ## 5. Managing the Deployment Lifecycle
 
 ### Updating the Add-in
-Because the frontend UI is hosted on Google Cloud Run (`https://gemini-frontend-16933400417.us-central1.run.app`), updates to web pages, UI components, prompts, and backend integrations **take effect immediately without needing to re-upload the manifest**.
+Because the frontend UI is hosted on Google Cloud Run (`https://gemini-frontend-<YOUR_PROJECT_NUMBER>.us-central1.run.app`), updates to web pages, UI components, prompts, and backend integrations **take effect immediately without needing to re-upload the manifest**.
 
 When an XML manifest change *is* required (e.g. adding a new ribbon button, updating icon assets, or altering scopes):
 1. In the Microsoft 365 Admin Center, go to **Settings** > **Integrated apps**.
@@ -346,7 +346,7 @@ When an XML manifest change *is* required (e.g. adding a new ribbon button, upda
 ---
 
 ## 📞 Support & Administrator Contacts
-- **Technical Lead:** Carlos Augusto (`admin@caugusto.altostrat.com`)
-- **GCP Project:** `agentspace-452714` (Region: `us-central1`)
-- **Auth Gateway URL:** `https://auth-proxy-16933400417.us-central1.run.app`
-- **Frontend URL:** `https://gemini-frontend-16933400417.us-central1.run.app`
+- **Technical Lead:** `<YOUR_IT_ADMIN_NAME>` (`admin@example.com`)
+- **GCP Project:** `<YOUR_GCP_PROJECT_ID>` (Region: `us-central1`)
+- **Auth Gateway URL:** `https://auth-proxy-<YOUR_PROJECT_NUMBER>.us-central1.run.app`
+- **Frontend URL:** `https://gemini-frontend-<YOUR_PROJECT_NUMBER>.us-central1.run.app`

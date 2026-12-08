@@ -1,12 +1,8 @@
 # Gemini for Microsoft 365 (Word, PowerPoint, Excel, Outlook)
-**Author:** Sathya AG, Principal Architect, Google  
+**Author:** Google Cloud  
 **License:** Apache-2.0  
 
 An enterprise-ready Microsoft 365 Add-in and Google Cloud backend that integrates **Gemini via Google Cloud Discovery Engine (:streamAssist, Datastore Grounding, and Server-Side Session Management)** directly into **Microsoft Word**, **PowerPoint**, **Excel**, and **Outlook**.
-
-## 📽️ Demo Video
-
-https://github.com/user-attachments/assets/0b3605f8-4013-4cee-a2ea-7fc5ebf6955b
 
 ---
 
@@ -92,12 +88,6 @@ gemini-for-office-365/
 ├── SECURITY.md                                 # Vulnerability reporting policy (g.co/vulnz)
 ├── deploy.sh                                   # Automated Google Cloud Run deployment script
 │
-├── baseline-configs/                           # Declarative Cloud Run baseline configurations & rollback guide
-│   ├── askgemini-proxy-baseline.yaml           # Baseline backend service spec
-│   ├── auth-proxy-baseline.yaml                # Baseline auth gateway service spec
-│   ├── gemini-frontend-baseline.yaml           # Baseline static frontend service spec
-│   └── README.md                               # Service rollback runbook
-│
 ├── authproxy/                                  # Security & Auth Gateway (Python FastAPI)
 │   ├── Dockerfile                              # Cloud Run container definition
 │   ├── main.py                                 # JWT verification, IdP auto-discovery & token exchange
@@ -147,12 +137,8 @@ gemini-for-office-365/
 │       ├── powerpoint/                         # PowerPoint specifications
 │       └── word/                               # Word specifications
 │
-├── _agents/                                    # AI Pair Programmer (Jetski / Antigravity) guidelines
-│   └── rules/                                  # Coding guardrails & deployment sync enforcement
-│
 └── scripts/
     ├── generate_manifest.py                    # Dynamic manifest generator for Office (Word/PPT/Excel/Outlook)
-    ├── rollback_to_baseline.sh                 # Cloud Run service rollback utility
     └── sideload_mac.sh                         # macOS local sideloading automation helper
 ```
 

@@ -2,7 +2,7 @@
   "name": "gemini-o365-addin",
   "version": "1.2.0",
   "description": "Gemini AI Assistant for Microsoft 365 (Word, PowerPoint, Excel, Outlook)",
-  "author": "Sathya AG, Principal Architect, Google",
+  "author": "Google Cloud",
   "license": "Apache-2.0",
   "config": {
     "app_to_debug": "word",

@@ -2,8 +2,7 @@
 
 *   **Status**: accepted
 *   **Date**: 2026-09-14
-*   **Deciders**: schiele
-*   **Shortlink**: [go/gemini-o365-adr-0002](https://goto.google.com/gemini-o365-adr-0002)
+*   **Deciders**: Engineering Team
 
 ## Context and Problem Statement
 

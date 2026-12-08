@@ -29,7 +29,7 @@
  * - Tier 3: Hidden contenteditable container with DOM Range Selection copy
  * - Tier 4: Sanitized Plain Text fallback (navigator.clipboard.writeText / textarea)
  * 
- * @author Sathya AG, Principal Architect, Google
+ * @author Google Cloud
  */
 
 /**

@@ -22,7 +22,7 @@
  * Enhances the native "+ Insert into Slides" toolbar button to generate the complete deck.
  * Image responses show one preview per picture and no "Replace with Image" action.
  * 
- * @author Sathya AG, Principal Architect, Google
+ * @author Google Cloud
  */
 
 import { parseSlides } from './slideParser.js';

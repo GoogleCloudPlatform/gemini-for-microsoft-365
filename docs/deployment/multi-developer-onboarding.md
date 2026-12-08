@@ -1,6 +1,6 @@
 # Multi-Developer Onboarding & Central Admin Guide
 
-**Author:** Carlos Augusto, Principal Architect, Google  
+**Author:** Google Cloud  
 **Architecture:** Shared Central Entra ID & Gemini Enterprise Hub with Distributed Developer Spokes  
 
 ---

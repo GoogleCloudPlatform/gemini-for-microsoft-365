@@ -114,7 +114,7 @@ When the response is an Executive Briefing or Insight analysis:
 
 ## 5. Testing & Validation Strategy
 
-1. **Automated Unit Tests ([`microsoft-addin/tests/excel.test.mjs`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/tests/excel.test.mjs))**:
+1. **Automated Unit Tests ([`microsoft-addin/tests/excel.test.mjs`](../../../microsoft-addin/tests/excel.test.mjs))**:
    - `UT-16`: Insights response action buttons render **"📊 Insert Table"** and **"📑 New Summary Tab"**.
    - `UT-17`: Markdown table detection parses structured markdown tables into 2D data arrays.
    - `UT-18`: Action button dispatcher isolates taxonomy categorizer from insights summary tables.

@@ -21,7 +21,7 @@
  * for Microsoft Excel table insights and executive summary workflows.
  * Supports both highlighted cell selection and entire worksheet scopes.
  * 
- * @author Sathya AG, Principal Architect, Google
+ * @author Google Cloud
  */
 
 export class ExcelInsightsService {

@@ -530,7 +530,7 @@ describe('Cross-Adapter Shared Test Suite', () => {
       assert.equal(docDecision.enableGrounding, false);
 
       // 2. Enterprise Knowledge Lookup
-      const enterprisePrompt = `Active Working Draft:\n"""\nExecutive Retail Brief.\n"""\n\nUser Query: What are the closing procedures in our Store Operation Directive and Ann Taylor Q2 DTC digital penetration?\n\nFormatting: Provide a direct, concise response.`;
+      const enterprisePrompt = `Active Working Draft:\n"""\nExecutive Retail Brief.\n"""\n\nUser Query: What are the closing procedures in our Store Operation Directive and Acme Retail Q2 DTC digital penetration?\n\nFormatting: Provide a direct, concise response.`;
       const entDecision = await classifyGroundingIntent({
         prompt: enterprisePrompt,
         enableGrounding: true,

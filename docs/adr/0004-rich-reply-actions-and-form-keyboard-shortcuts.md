@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-09-14
-- **Author:** C. Schiele (shazbot996, ldap:schiele) — Excel & Shell Architecture Track
+- **Author:** Engineering Team — Excel & Shell Architecture Track
 - **Affects:** `microsoft-addin/src/taskpanes/excel/responseActions.js`, `microsoft-addin/src/shell/TaskpaneShell.js`, `microsoft-addin/src/taskpane/taskpane.js`
 - **Related Specs:** [`docs/specs/rich-clipboard-image-export-SPEC.md`](../specs/rich-clipboard-image-export-SPEC.md), [`docs/specs/excel-rich-content-insertion-SPEC.md`](../specs/excel-rich-content-insertion-SPEC.md)
 

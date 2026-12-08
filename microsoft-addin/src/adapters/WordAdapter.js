@@ -17,7 +17,7 @@
 /**
  * Host Adapter Implementation for Microsoft Word (Word.run)
  * 
- * @author Sathya AG, Principal Architect, Google
+ * @author Google Cloud
  */
 export class WordAdapter {
   constructor() {

@@ -241,7 +241,7 @@ if (this.currentSelectedText.length > 0) {
 
 ## 6. Testing & Validation Strategy
 
-1. **Automated Unit Tests ([`microsoft-addin/tests/excel.test.mjs`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/excel_pod_release/gemini-for-office-365/microsoft-addin/tests/excel.test.mjs))**:
+1. **Automated Unit Tests ([`microsoft-addin/tests/excel.test.mjs`](../../../microsoft-addin/tests/excel.test.mjs))**:
    - `UT-31`: Verifies Excel taskpane 2-row header layout conformance (`.primary-row` and `.chart-row`), existence of `#excelSchemaPreview`, and clean removal of redundant toolbar elements.
    - `UT-32`: Validates all Spreadsheet Tools & Analysis chips exist (`chipInsights`, `chipExecSummary`, `chipChartGen`, `chipTaxonomy`, `chipFormulaGen`, `chipXlookup`, `chipFormatRange`, etc.).
    - `UT-33`: Validates `TaskpaneShell.populateDocChips` context ingestion with active selection and document text.

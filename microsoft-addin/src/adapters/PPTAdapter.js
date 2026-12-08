@@ -20,7 +20,7 @@
  * Provides complete multi-slide presentation generation, intelligent outline/table
  * unpacking, visual slide deck preview, executive PowerPoint styling, and in-taskpane diagnostics.
  * 
- * @author Sathya AG, Principal Architect, Google
+ * @author Google Cloud
  */
 
 import { parseSlides, extractCleanBulletPoints } from './ppt/slideParser.js';

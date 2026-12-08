@@ -19,7 +19,7 @@
  * 
  * Cleanly handles PowerPoint prompt interactions without polluting the user's visible prompt text.
  * 
- * @author Sathya AG, Principal Architect, Google
+ * @author Google Cloud
  */
 
 import { cardLayoutBudget } from './cardBudget.js';

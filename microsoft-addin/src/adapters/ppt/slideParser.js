@@ -25,7 +25,7 @@
  *   4. Text delimiter blocks
  *   5. Single slide fallback
  * 
- * @author Sathya AG, Principal Architect, Google
+ * @author Google Cloud
  */
  import { parseChartSpec, renderChartToDataUrl, buildChartPalette } from '../../core/chartRenderer.js';
 import { getCachedDeckTheme } from './deckTheme.js';

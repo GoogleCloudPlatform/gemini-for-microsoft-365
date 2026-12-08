@@ -119,7 +119,7 @@ To connect the add-in to your Gemini Enterprise assistant, retrieve your App ID 
 
 ## ⚙️ Step 3: Configure and Start Gemini Proxy Backend
 
-The backend proxy sits in [`geminiproxy/`](file:///Users/ravindranv/Code-Local/For-Excel-GE-Add-In/merge-excel-staging/gemini-for-office-365/geminiproxy) and translates add-in requests into grounded `streamAssist` and Vertex AI calls.
+The backend proxy sits in [`geminiproxy/`](../../geminiproxy) and translates add-in requests into grounded `streamAssist` and Vertex AI calls.
 
 1. Navigate to the `geminiproxy` directory:
    ```bash

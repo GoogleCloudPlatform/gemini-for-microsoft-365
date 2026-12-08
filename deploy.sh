@@ -41,8 +41,6 @@ fi
 # Respect pre-configured CLOUDSDK_CONFIG from environment or .env, or use standard user config if present
 if [ -n "$CUSTOM_CLOUDSDK_CONFIG" ] && [ -d "$CUSTOM_CLOUDSDK_CONFIG" ]; then
     export CLOUDSDK_CONFIG="$CUSTOM_CLOUDSDK_CONFIG"
-elif [ -d "$HOME/.config/gcloud-altostrat-deploy" ] && [ -w "$HOME/.config/gcloud-altostrat-deploy" ]; then
-    export CLOUDSDK_CONFIG="$HOME/.config/gcloud-altostrat-deploy"
 fi
 
 echo ""

@@ -1,5 +1,5 @@
 # Gemini Enterprise Backend Proxy for Microsoft 365
-**Author:** Carlos Augusto, Principal Architect, Google  
+**Author:** Google Cloud  
 **License:** Apache-2.0  
 
 A scalable, enterprise-grade Google Cloud Function (Gen 2) and Cloud Run microservice that bridges Microsoft 365 (Word, PowerPoint, Excel) with Google Cloud Vertex AI generative models.
@@ -47,7 +47,7 @@ Configure the environment variables in `.env`:
 ```bash
 GE_GCP_PROJECT_ID=your-google-cloud-project-id
 GE_GCP_LOCATION=global
-GEMINI_ENTERPRISE_APP_ID=instance-demos1_1774616568648
+GEMINI_ENTERPRISE_APP_ID=your-gemini-enterprise-app-id
 BACKEND_MODE=streamassist
 ENTERPRISE_COLLECTION_ID=default_collection
 ENTERPRISE_ASSISTANT_ID=default_assistant
@@ -58,8 +58,8 @@ ALLOW_SERVICE_ACCOUNT_FALLBACK=false
 
 | Variable Name | Required / Optional | Default Value | Example Value | Description & Impact |
 | :--- | :---: | :---: | :--- | :--- |
-| `GE_GCP_PROJECT_ID` | **Required** | `process.env.GCP_PROJECT_ID` | `agentspace-wif` / `your-gemini-enterprise-project-id` | Google Cloud Project ID hosting Discovery Engine & Vertex AI. |
-| `GEMINI_ENTERPRISE_APP_ID` | **Required** *(in `streamassist` mode)* | `""` | `instance-demos1_1774616568648` | Gemini Enterprise Search / Assist Engine ID. |
+| `GE_GCP_PROJECT_ID` | **Required** | `process.env.GCP_PROJECT_ID` | `<YOUR_WIF_GCP_PROJECT_ID>` / `your-gemini-enterprise-project-id` | Google Cloud Project ID hosting Discovery Engine & Vertex AI. |
+| `GEMINI_ENTERPRISE_APP_ID` | **Required** *(in `streamassist` mode)* | `""` | `your-gemini-enterprise-app-id` | Gemini Enterprise Search / Assist Engine ID. |
 | `BACKEND_MODE` | Optional | `streamassist` | `streamassist` | Execution mode (`streamassist` for Discovery Engine, `vertex` for direct Vertex AI). |
 | `GE_GCP_LOCATION` | Optional | `global` | `global` / `us` | Discovery Engine collection/engine location (`global`, `us`, `eu`). |
 | `STREAM_ASSIST_ENDPOINT_LOCATION` | Optional | `global` | `global` / `us` | API endpoint subdomain routing prefix (`global` -> `discoveryengine.googleapis.com`). |
